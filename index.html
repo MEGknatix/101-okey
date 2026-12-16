@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<title>101 Okey skor defteri</title>
+<meta name="claude:search" content="101 okey oyunu için sade skor tutma uygulaması. Tekli ya da eşli masa açılır, en fazla 4 oyuncu, katlamalı/katlamasız ve el sayısı (sınırsız dahil) seçilir. Eller ve cezalar girilir, skor tablosu masa kapanınca görünür. Geçmiş masalar tarihleriyle listelenir.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: tek sütun, lacivert başlık, beyaz kartlar, büyük dokunmatik butonlar */
+:root{
+  --accent:#23408e; --accent-ink:#ffffff; --accent-soft:#e3e9f8;
+  --red:#d0342c;
+  --bg:#eef1f6; --surface:#ffffff; --line:#d9dee8; --fg:#18202e; --muted:#5f6b80;
+  --font:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --accent:#7d9bf0; --accent-ink:#0d1424; --accent-soft:#1e2a48; --red:#f07067;
+  --bg:#0f141e; --surface:#182031; --line:#2a3550; --fg:#e8ecf4; --muted:#98a3ba; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --accent:#7d9bf0; --accent-ink:#0d1424; --accent-soft:#1e2a48; --red:#f07067;
+  --bg:#0f141e; --surface:#182031; --line:#2a3550; --fg:#e8ecf4; --muted:#98a3ba; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.45}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header .wrap{padding-block:18px 6px;display:flex;align-items:center;gap:10px}
+.logo{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;font-weight:700;font-size:15px;padding:6px 9px;cursor:pointer}
+header h1{font-size:20px;font-weight:600;margin:0;flex:1;min-width:0;overflow-wrap:anywhere}
+header p{margin:0;font-size:13px;color:var(--muted)}
+main.wrap{padding-block:12px 60px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+h2{font-size:19px;font-weight:600;margin:0}
+.lbl{font-size:13px;color:var(--muted);font-weight:500}
+.muted{color:var(--muted);font-size:14px;margin:0}
+input,select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%;min-width:0}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:11px 14px;font-weight:500}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600;padding:14px}
+button.link{border:0;background:none;color:var(--muted);padding:8px 4px}
+button.del{border:0;background:none;color:var(--red);padding:6px 8px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big button{padding:26px 10px;font-size:20px;font-weight:600}
+.row{display:flex;gap:8px;align-items:center}
+.row>span{flex:none;min-width:0}
+.err{color:var(--red);font-size:14px;margin:0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 120px 90px;gap:8px;align-items:center}
+.prow b{font-weight:500;overflow-wrap:anywhere}
+.prow .out{grid-column:2/-1;color:var(--muted);font-size:14px}
+@media (max-width:400px){.prow{grid-template-columns:minmax(0,1fr) 110px 76px}}
+.ok{color:var(--accent);font-size:14px;margin:0}
+
+.pen{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.pbox{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.pbox b{overflow-wrap:anywhere}
+.pbox .it{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.pbox .it span{color:var(--red);font-weight:600}
+
+.rl{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rl:last-child{border:0}
+.rl b{white-space:nowrap;font-weight:600}
+
+.rank{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--bg)}
+.rank.first{background:var(--accent-soft);outline:2px solid var(--accent)}
+.rank.first .nm,.rank.first .sc{color:var(--accent);font-weight:800}
+.rank.lose .nm,.rank.lose .sc{color:var(--red);font-weight:500}
+.rank .nm small{display:block;font-size:13px;font-weight:500}
+th.wc,td.wc{color:var(--accent);font-weight:800}
+th.lc,td.lc{color:var(--red)}
+.rank .no{font-weight:700;color:var(--muted);width:22px}
+.rank .nm{flex:1;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.rank .sc{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.tb{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--muted);font-weight:500}
+tfoot td{font-weight:700;border:0}
+td.w{color:var(--accent);font-weight:600}
+
+.h{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.h:last-child{border:0}
+.h .i{flex:1;min-width:0}
+.h .i b{display:block;overflow-wrap:anywhere;font-weight:600}
+.h .i span{display:block;font-size:13px;color:var(--muted)}
+.h .i span.winner{font-size:15px;font-weight:700;color:var(--accent);margin-top:2px}
+.home{display:flex;flex-direction:column;gap:12px;padding-top:24px}
+.home button{padding:22px;font-size:18px}
+button.sec{background:var(--surface);border:2px solid var(--accent);color:var(--accent);font-weight:600}
+</style>
+
+</head>
+<body>
+<header><div class="wrap"><button class="logo" id="home" aria-label="Ana sayfa">101</button><div style="flex:1;min-width:0"><h1 id="hT">Okey skor defteri</h1><p id="hS"></p></div></div></header>
+<main class="wrap" id="app"></main>
+
+<script>
+const LS='okey101-v2';
+const OPEN={seri:['Seri',0],seri50:['Seri 50 yan 2',-100],seri60:['Seri 60 yan 2',-200],cift:['Çift',0],cift78:['Çift 7-8',-100],cift910:['Çift 9-10',-200],acamadi:['Açamadı',0]};
+const isCift=o=>o.startsWith('cift');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>(n>0?'+':'')+n;
+const fdate=ts=>new Date(ts).toLocaleString('tr-TR',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function load(){try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(D))}catch(e){}}
+
+let D=load()||{tables:[],cur:null};
+let V={s:D.cur?'game':'home',view:null,d:null,confirm:null,msg:'',pa:{},ext:'5',extOpen:false};
+let W=null;
+const cur=()=>D.tables.find(t=>t.id===D.cur);
+
+/* ---- Puan hesabı ---- */
+const teamOf=i=>i<2?0:1;
+const cols=t=>t.type==='esli'?[t.players[0]+' & '+t.players[1],t.players[2]+' & '+t.players[3]]:t.players;
+const sitsOut=(r,t,i)=>i===r.winner||(r.winner>=0&&t.type==='esli'&&teamOf(i)===teamOf(r.winner));
+/* Bitiren: normal −100; okeyle ya da elden −200; ikisi birden −400 */
+const finishPts=r=>-100*(r.okey?2:1)*(r.finish==='elden'?2:1);
+/* Rakiplerin eli yalnızca şu durumlarda katlanır (her biri ×2, üst üste):
+   çift açıp bitirme, okeyle bitirme, kimse (eşi dahil) açmadan bitirme. Elden bitiş tek başına katlamaz. */
+const noOne=r=>r.winner>=0&&(r.noone||r.p.every((p,i)=>i===r.winner||p.open==='acamadi'));
+function oppMult(r){
+  if(r.winner<0) return {m:1,why:[]};
+  const why=[];
+  if(isCift(r.p[r.winner].open)) why.push('çift açıp bitti');
+  if(r.okey) why.push('okeyle bitti');
+  if(noOne(r)) why.push('kimse açmadan bitti');
+  return {m:2**why.length,why};
+}
+function handScores(r,t){
+  const w=r.winner>=0;
+  const km=oppMult(r).m;
+  return r.p.map((p,i)=>{
+    const bonus=OPEN[p.open][1];
+    if(i===r.winner) return finishPts(r)+bonus;          // bitiren: sadece eksiler
+    if(sitsOut(r,t,i)) return bonus||null;                 // eşi: el puanı yazılmaz, eksisi yazılır
+    if(p.open==='acamadi') return 202*km;
+    const hand=+p.hand||0, big=isCift(p.open)&&hand>=100;
+    const m=km*((p.open==='cift'||big)?2:1);
+    return hand*m+(big?100:0)+bonus;
+  });
+}
+/* Bir elin puanı: el puanları + o elde yazılan cezalar. Toplam skor = ellerin toplamı */
+function colScores(r,t,ri){
+  const h=handScores(r,t);
+  const c=t.type==='esli'?[[0,1],[2,3]].map(g=>g.every(i=>h[i]===null)?null:g.reduce((a,i)=>a+(h[i]||0),0)):h.slice();
+  (r.pen||[]).forEach(p=>{c[p.to]=(c[p.to]||0)+p.amt;});
+  (t.pens||[]).filter(p=>p.r===ri).forEach(p=>{c[p.to]=(c[p.to]||0)+p.amt;});
+  return c;
+}
+/* El kaydedilmeden masa kapandıysa kalan cezalar */
+const penTot=t=>{const s=cols(t).map(()=>0);(t.pens||[]).filter(p=>!(p.r<t.rounds.length)).forEach(p=>s[p.to]+=p.amt);return s;};
+function totals(t){const s=penTot(t);t.rounds.forEach((r,ri)=>colScores(r,t,ri).forEach((v,i)=>s[i]+=v||0));return s;}
+function winInfo(t){
+  const s=totals(t),sorted=[...s].sort((a,b)=>a-b);
+  return {name:cols(t)[s.indexOf(sorted[0])],diff:sorted[1]-sorted[0]};
+}
+
+/* ---- Görünüm ---- */
+function header(){
+  const t=V.s==='game'?cur():V.s==='result'?D.tables.find(x=>x.id===V.view):null;
+  hT.textContent=t?t.name:'Okey skor defteri';
+  hS.textContent=t?`${t.type==='esli'?'Eşli':'Tekli'} · ${t.mode==='katlamali'?'Katlamalı':'Katlamasız'} · ${t.limit?t.limit+' el':'Sınırsız'}`:'';
+}
+function render(){header();app.innerHTML={home:vHome,hist:vHist,type:vType,setup:vSetup,rules:vRules,game:vGame,result:vResult}[V.s]();save();}
+function go(s){V.s=s;V.confirm=null;render();scrollTo(0,0);}
+function keep(focus){const y=scrollY;render();scrollTo(0,y);if(focus)document.getElementById(focus)?.focus();}
+
+function vHome(){
+  return `<div class="home">
+    <button class="main" data-a="new">${D.cur?'Açık masaya dön':'Yeni masa aç'}</button>
+    <button class="sec" data-a="hist">Geçmiş masalar</button></div>`;
+}
+function vHist(){
+  const past=D.tables.filter(t=>t.closedAt).sort((a,b)=>b.closedAt-a.closedAt);
+  return `<section class="card"><h2>Geçmiş masalar</h2>
+  ${past.length?past.map(t=>{const w=winInfo(t);
+    return `<div class="h"><div class="i"><b>${esc(t.name)}</b>
+      <span>${fdate(t.createdAt)} · ${t.type==='esli'?'Eşli':'Tekli'} · ${t.mode==='katlamali'?'Katlamalı':'Katlamasız'} · ${t.rounds.length} el</span>
+      <span class="winner">${t.rounds.length||t.pens?.length?(w.diff?`🏆 ${esc(w.name)} · ${w.diff} farkla`:'Berabere'):'Oynanmadı'}</span></div>
+    ${V.confirm===t.id?`<span class="confirm"><button class="del" data-a="hdelok" data-id="${t.id}">Sil</button><button class="link" data-a="cancel">Vazgeç</button></span>`
+    :`<button data-a="open" data-id="${t.id}">Skor</button><button class="del" data-a="hdel" data-id="${t.id}" aria-label="Masayı sil">✕</button>`}</div>`;}).join('')
+  :`<p class="muted">Henüz kapanmış masa yok.</p>`}</section>
+  <button class="link" data-a="home">Geri</button>`;
+}
+function vType(){
+  return `<section class="card"><h2>Eşli mi, tekli mi?</h2>
+    <div class="big"><button data-a="type" data-v="tekli">Tekli</button><button data-a="type" data-v="esli">Eşli</button></div></section>
+    <button class="link" data-a="home">Vazgeç</button>`;
+}
+function vSetup(){
+  const inp=i=>`<input type="text" id="pl${i}" data-pl="${i}" value="${esc(W.players[i])}" placeholder="${i+1}. oyuncu" maxlength="20">`;
+  const players=W.type==='esli'
+    ?`<span class="lbl">1. takım</span><div class="row">${inp(0)}${inp(1)}</div><span class="lbl">2. takım</span><div class="row">${inp(2)}${inp(3)}</div>`
+    :`<span class="lbl">Oyuncular (en fazla 4)</span>${W.players.map((_,i)=>`<div class="row">${inp(i)}${W.players.length>2?`<button class="del" data-a="rm" data-i="${i}" aria-label="Çıkar">✕</button>`:''}</div>`).join('')}
+      ${W.players.length<4?`<button class="link" data-a="addp" style="align-self:flex-start">+ Oyuncu ekle</button>`:''}`;
+  const seg=(k,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-a="pick" data-k="${k}" data-v="${v}" aria-pressed="${String(W[k])===String(v)}">${l}</button>`).join('')}</div>`;
+  return `<section class="card">
+    <span class="lbl">Masa adı</span><input type="text" id="tbl" value="${esc(W.name)}" placeholder="Örn. Cuma akşamı" maxlength="40">
+    ${players}
+    <span class="lbl">Katlama</span>${seg('mode',[['katlamali','Katlamalı'],['katlamasiz','Katlamasız']])}
+    <span class="lbl">Kaç el?</span>${seg('limit',[[5,'5'],[7,'7'],[9,'9'],[11,'11'],[0,'Sınırsız']])}
+    <input type="number" inputmode="numeric" id="lim" min="1" max="99" value="${[0,5,7,9,11].includes(W.limit)?'':W.limit}" placeholder="Başka sayı yaz (örn. 17)" aria-label="El sayısı">
+    <span class="lbl" id="limtxt">Seçilen:${W.limit?W.limit+' el':'Sınırsız el'}</span>
+    <p class="err" id="err" hidden></p>
+    <button class="main" data-a="setupok">Devam</button></section>
+    <button class="link" data-a="back" data-to="type">Geri</button>`;
+}
+function rules(mode){
+  const L=(a,b)=>`<div class="rl"><span>${a}</span><b>${b}</b></div>`;
+  return L('Seri, el 50 yan 2','−100')+L('Seri, el 60 yan 2','−200')+L('Çift, 7 veya 8 çift','−100')+L('Çift, 9 veya 10 çift','−200')
+   +L('Taş işleyerek ya da tek seferde bitemeyen','−100')+L('Taş işlemeden (elden) biten','−200')
+   +L('Okeyle biten','−200')+L('Okeyle ve elden biten','−400')
+   +L('Okeyle biterse rakiplerin eli','×2')+L('Çift açıp biterse rakiplerin eli','×2')
+   +L('Kimse (eşi dahil) açmadan biterse rakiplerin eli','×2')
+   +L('Bunlardan ikisi ya da üçü birden','×4 / ×8')
+   +L('Elden bitiş tek başına rakipleri','katlamaz')
+   +L('Normal çift açıp bitiremeyen','eli ×2')+L('Çiftte elde 100 ve üstü kalırsa','eli ×2, +100')
+   +L('Bitirene ve eşine el puanı','yazılmaz')+L('Elini açamayan','+202')+L('En düşük puan kazanır','');
+}
+function vRules(){
+  return `<section class="card"><h2>Kurallar</h2><div>${rules(W.mode)}</div><button class="main" data-a="start">Masayı aç</button></section>
+    <button class="link" data-a="back" data-to="setup">Geri</button>`;
+}
+
+const newDraft=t=>({winner:-1,finish:'isleyerek',okey:false,p:t.players.map(()=>({open:'seri',hand:''}))});
+function vGame(){
+  const t=cur(); if(!V.d) V.d=newDraft(t); const d=V.d, n=t.rounds.length, c=cols(t);
+  t.pens=t.pens||[];
+  const tog=(k,l,on)=>`<button data-a="tog" data-k="${k}" aria-pressed="${on}">${l}</button>`;
+  const extRow=`<div class="row"><input type="number" inputmode="numeric" id="ext" value="${esc(V.ext)}" min="1" max="99" aria-label="Kaç el uzatılsın"><button class="main" data-a="extok" style="padding:11px 16px;flex:none">El uzat</button></div>`;
+  if(t.limit&&n>=t.limit) return `<section class="card"><h2>${t.limit} el bitti</h2>
+    ${V.msg?`<p class="ok">${V.msg}</p>`:''}
+    <button class="main" data-a="closeok">Masayı kapat, skorları gör</button>
+    <span class="lbl">Ya da oyuna devam: kaç el daha?</span>${extRow}</section>
+    <button class="link" data-a="undo">Son eli geri al</button>`;
+  return `<section class="card">
+    <div class="bar"><h2>${n+1}. el</h2><span class="muted">${t.limit?`${n} / ${t.limit} oynandı`:`${n} el oynandı`}</span></div>
+    ${V.msg?`<p class="ok">${V.msg}</p>`:''}
+    <span class="lbl">Kim bitirdi?</span>
+    <div class="seg">${t.players.map((p,i)=>`<button data-a="win" data-v="${i}" aria-pressed="${d.winner===i}">${esc(p)}</button>`).join('')}<button data-a="win" data-v="-1" aria-pressed="${d.winner<0}">Kimse</button></div>
+    ${d.winner>=0?`<div class="seg">${tog('okey','Okeyle',d.okey)}${tog('elden','Elden',d.finish==='elden')}</div>
+      ${(()=>{const o=oppMult(d);return o.m>1?`<p class="ok">Rakiplerin eli ×${o.m} yazılacak (${o.why.join(', ')}).</p>`:'';})()}`:''}
+    ${t.players.map((p,i)=>{
+      const out=sitsOut(d,t,i), win=i===d.winner;
+      const opts=Object.entries(OPEN).filter(([k])=>!(win&&k==='acamadi')).map(([k,o])=>`<option value="${k}" ${d.p[i].open===k?'selected':''}>${o[0]}</option>`).join('');
+      const right=win?`<span class="muted">${finishPts(d)}</span>`:out?`<span class="muted">eşi bitti</span>`
+        :d.p[i].open==='acamadi'?'<span class="muted">+202</span>'
+        :`<input type="number" inputmode="numeric" id="hd${i}" data-hd="${i}" value="${esc(d.p[i].hand)}" placeholder="Kalan" aria-label="${esc(p)} elde kalan">`;
+      return `<div class="prow"><b>${esc(p)}${win?' ✓':''}</b><select id="op${i}" data-op="${i}" aria-label="${esc(p)} açış">${opts}</select>${right}</div>`;}).join('')}
+    <p class="err" id="ferr" hidden></p>
+    <button class="main" data-a="save">Eli kaydet</button>
+  </section>
+
+  <section class="card"><h2>Ceza</h2>
+    <div class="pen">${c.map((nm,k)=>{
+      const last=t.pens.map((p,ix)=>({...p,ix})).filter(p=>p.to===k).slice(-2).reverse();
+      return `<div class="pbox"><b>${esc(nm)}</b>
+        <button data-a="pen" data-v="${k}" data-amt="101">+101</button>
+        <div class="row"><input type="number" inputmode="numeric" id="pa${k}" data-pa="${k}" value="${esc(V.pa[k]||'')}" placeholder="Diğer"><button data-a="pen" data-v="${k}">Yaz</button></div>
+        ${last.map(p=>`<div class="it"><span>${fmt(p.amt)}</span><button class="del" data-a="pdel" data-ix="${p.ix}" aria-label="Cezayı sil">Sil</button></div>`).join('')}</div>`;}).join('')}</div>
+  </section>
+
+  ${t.limit?(V.extOpen?`<section class="card"><span class="lbl">Kaç el uzatılsın?</span>${extRow}</section>`:''):''}
+  <div class="bar">
+    ${n?`<button class="link" data-a="undo">Son eli geri al</button>`:'<span></span>'}
+    ${t.limit&&!V.extOpen?`<button class="link" data-a="extopen">+ El uzat</button>`:''}
+    ${V.confirm==='close'?`<span class="confirm">Masa kapansın mı? <button class="main" data-a="closeok" style="padding:10px 14px">Kapat</button><button class="link" data-a="cancel">Vazgeç</button></span>`
+      :`<button data-a="close">Masayı kapat</button>`}
+  </div>`;
+}
+function closeTable(t){t.closedAt=Date.now();D.cur=null;V.d=null;V.msg='';V.view=t.id;go('result');}
+
+function vResult(){
+  const t=D.tables.find(x=>x.id===V.view), s=totals(t), c=cols(t), pt=penTot(t);
+  const ranks=c.map((n,i)=>({n,sc:s[i]})).sort((a,b)=>a.sc-b.sc);
+  const wc=r=>r.winner<0?-1:(t.type==='esli'?teamOf(r.winner):r.winner);
+  return `<section class="card"><h2>Masa kapandı</h2><p class="muted">${fdate(t.createdAt)} · ${t.rounds.length} el</p>
+    ${ranks.map((r,i)=>{const win=r.sc===ranks[0].sc;return `<div class="rank ${win?'first':'lose'}"><span class="no">${win?'🏆':i+1}</span><span class="nm">${esc(r.n)}<small>${win?'Kazandı':`Kaybetti · ${r.sc-ranks[0].sc} fark`}</small></span><span class="sc">${r.sc}</span></div>`;}).join('')}</section>
+  <section class="card"><h2>Skor tablosu</h2><div class="tb"><table>
+    <thead><tr><th>El</th>${c.map((n,i)=>`<th class="${s[i]===ranks[0].sc?'wc':'lc'}">${esc(n)}</th>`).join('')}</tr></thead>
+    <tbody>${t.rounds.map((r,ri)=>`<tr><td>${ri+1}</td>${colScores(r,t,ri).map((v,i)=>`<td class="${i===wc(r)?'w':''}">${v===null?'—':fmt(v)}</td>`).join('')}</tr>`).join('')}
+    ${pt.some(Boolean)?`<tr><td>Cezalar</td>${pt.map(v=>`<td>${v?fmt(v):'—'}</td>`).join('')}</tr>`:''}</tbody>
+    <tfoot><tr><td>Toplam</td>${s.map(v=>`<td class="${v===ranks[0].sc?'wc':'lc'}">${v}</td>`).join('')}</tr></tfoot></table></div></section>
+  <button class="main" data-a="new">Yeni masa aç</button><button class="link" data-a="hist">Geçmiş masalar</button>`;
+}
+
+/* ---- Olaylar ---- */
+function syncW(){const tb=document.getElementById('tbl');if(tb)W.name=tb.value;
+  const li=document.getElementById('lim');if(li&&li.value!==''){W.limit=parseInt(li.value,10)||0;
+    const lt=document.getElementById('limtxt');if(lt)lt.textContent='Seçilen: '+(W.limit?W.limit+' el':'Sınırsız el');
+    document.querySelectorAll('[data-k="limit"]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.v===W.limit)));}document.querySelectorAll('[data-pl]').forEach(e=>W.players[+e.dataset.pl]=e.value);}
+home.onclick=()=>go(D.cur?'game':'home');
+app.addEventListener('input',e=>{
+  const x=e.target;
+  if(V.s==='setup') return syncW();
+  if(x.dataset.hd!==undefined) V.d.p[+x.dataset.hd].hand=x.value;
+  if(x.dataset.pa!==undefined) V.pa[+x.dataset.pa]=x.value;
+  if(x.id==='ext') V.ext=x.value;
+});
+app.addEventListener('change',e=>{
+  const x=e.target;
+  if(x.dataset.op!==undefined){V.d.p[+x.dataset.op].open=x.value;V.msg='';keep(x.id);}
+});
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]'); if(!b) return;
+  const a=b.dataset.a, v=b.dataset.v, t=cur(), d=V.d;
+  if(a==='new'){if(D.cur) return go('game'); W={type:null,name:'',players:[],mode:'katlamali',limit:7}; return go('type');}
+  if(a==='home') return go('home');
+  if(a==='hist') return go('hist');
+  if(a==='back'){syncW();return go(b.dataset.to);}
+  if(a==='type'){W.type=v;W.players=v==='esli'?[0,1,2,3].map(i=>W.players[i]||''):(W.players.length?W.players:['','','','']);return go('setup');}
+  if(a==='addp'){syncW();W.players.push('');render();return document.getElementById('pl'+(W.players.length-1))?.focus();}
+  if(a==='rm'){syncW();W.players.splice(+b.dataset.i,1);return render();}
+  if(a==='pick'){syncW();W[b.dataset.k]=b.dataset.k==='limit'?+v:v;return render();}
+  if(a==='setupok'){
+    syncW();const err=document.getElementById('err'),names=W.players.map(s=>s.trim());
+    const fail=m=>{err.textContent=m;err.hidden=false;};
+    if(!W.name.trim()) return fail('Masa adını yaz.');
+    if(names.some(n=>!n)) return fail('Bütün oyuncuların adını yaz.');
+    if(new Set(names.map(n=>n.toLocaleLowerCase('tr'))).size!==names.length) return fail('İki oyuncu aynı adı taşıyor.');
+    if(!(W.limit>=0&&W.limit<=99)) return fail('El sayısı 1 ile 99 arasında olmalı ya da Sınırsız seç.');
+    W.players=names;W.name=W.name.trim();return go('rules');
+  }
+  if(a==='start'){
+    const nt={id:Date.now().toString(36),name:W.name,type:W.type,players:W.players,mode:W.mode,limit:W.limit,rounds:[],pens:[],createdAt:Date.now(),closedAt:null};
+    D.tables.push(nt);D.cur=nt.id;V.d=null;V.msg='';return go('game');
+  }
+  if(a==='win'){d.winner=+v;if(d.winner>=0){if(d.p[d.winner].open==='acamadi')d.p[d.winner].open='seri';}else{d.okey=false;d.noone=false;d.finish='isleyerek';}V.msg='';return keep();}
+  if(a==='tog'){
+    const k=b.dataset.k;
+    if(k==='okey') d.okey=!d.okey;
+    if(k==='elden') d.finish=d.finish==='elden'?'isleyerek':'elden';
+    if(k==='noone') d.noone=!d.noone;
+    return keep();
+  }
+  if(a==='save'){
+    const ferr=document.getElementById('ferr');
+    const bad=d.p.findIndex((p,i)=>!sitsOut(d,t,i)&&p.open!=='acamadi'&&(p.hand===''||isNaN(+p.hand)||+p.hand<0));
+    if(bad>=0){ferr.textContent=`${t.players[bad]} için elde kalanı yaz (0 da olabilir).`;ferr.hidden=false;return document.getElementById('hd'+bad)?.focus();}
+    t.rounds.push(JSON.parse(JSON.stringify(d)));V.d=null;
+    V.msg=`${t.rounds.length}. el kaydedildi.`;return go('game');
+  }
+  if(a==='pen'){
+    const amt=parseInt(b.dataset.amt||V.pa[+v],10); if(!amt) return document.getElementById('pa'+v)?.focus();
+    if(!b.dataset.amt) V.pa[+v]='';
+    t.pens.push({to:+v,amt,r:t.rounds.length,at:Date.now()});V.msg=`${cols(t)[+v]}: ${fmt(amt)} ceza ${t.rounds.length+1}. ele yazıldı.`;return keep();
+  }
+  if(a==='extopen'){V.extOpen=true;return keep('ext');}
+  if(a==='extok'){
+    const k=parseInt(V.ext,10); if(!(k>=1&&k<=99)) return document.getElementById('ext')?.focus();
+    t.limit+=k;V.extOpen=false;V.msg=`${k} el eklendi. Masa artık ${t.limit} el.`;return go('game');
+  }
+  if(a==='pdel'){t.pens.splice(+b.dataset.ix,1);V.msg='Ceza silindi.';return keep();}
+  if(a==='undo'){t.rounds.pop();V.msg='Son el geri alındı.';return keep();}
+  if(a==='close'){V.confirm='close';return keep();}
+  if(a==='closeok') return closeTable(t);
+  if(a==='cancel'){V.confirm=null;return keep();}
+  if(a==='open'){V.view=b.dataset.id;return go('result');}
+  if(a==='hdel'){V.confirm=b.dataset.id;return keep();}
+  if(a==='hdelok'){D.tables=D.tables.filter(x=>x.id!==b.dataset.id);V.confirm=null;return keep();}
+});
+render();
+</script>
+
+</body>
+</html>
